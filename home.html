@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trang chủ</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Poppins", sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(120deg, #84fab0, #8fd3f4);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 30px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 800px;
+      background: rgba(255,255,255,0.7);
+      padding: 15px 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 { font-size: 1.6em; margin: 0; }
+    button {
+      padding: 10px 20px;
+      background: linear-gradient(90deg, #ff512f 0%, #dd2476 100%);
+      color: white; border: none; border-radius: 8px;
+      cursor: pointer; transition: 0.3s;
+    }
+    button:hover { transform: scale(1.05); }
+    .clock { font-size: 1.2em; margin-top: 15px; }
+    .note-container {
+      margin-top: 40px;
+      background: rgba(255,255,255,0.8);
+      padding: 20px;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 800px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .note-container h2 {
+      margin-bottom: 10px;
+    }
+    .notes-list {
+      list-style: none;
+      padding: 0;
+    }
+    .notes-list li {
+      background: #fff;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notes-list li button {
+      background: #e74c3c;
+      padding: 5px 10px;
+      font-size: 0.8em;
+      border-radius: 5px;
+    }
+    input.note-input {
+      width: 80%;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="welcome"></h1>
+    <button onclick="logout()">Đăng xuất</button>
+  </header>
+
+  <div class="clock" id="clock"></div>
+  <div class="greeting" id="greeting"></div>
+
+  <div class="note-container">
+    <h2>📋 Ghi chú của bạn</h2>
+    <div>
+      <input type="text" id="noteInput" class="note-input" placeholder="Nhập ghi chú mới..." />
+      <button onclick="addNote()">Thêm</button>
+    </div>
+    <ul class="notes-list" id="notesList"></ul>
+  </div>
+
+  <script>
+    // Kiểm tra đăng nhập
+    if (localStorage.getItem("loggedIn") !== "true") {
+      window.location.href = "login.html";
+    }
+
+    const username = localStorage.getItem("username");
+    document.getElementById("welcome").innerText = `Xin chào, ${username}! 👋`;
+
+    // Lời chào theo thời gian
+    function greetingByTime() {
+      const hour = new Date().getHours();
+      let msg = "";
+      if (hour < 12) msg = "Chúc buổi sáng tốt lành ☀️";
+      else if (hour < 18) msg = "Chúc buổi chiều vui vẻ 🌤️";
+      else msg = "Chúc buổi tối thư giãn 🌙";
+      document.getElementById("greeting").innerText = msg;
+    }
+    greetingByTime();
+
+    // Đồng hồ thời gian thực
+    function updateClock() {
+      const now = new Date();
+      const time = now.toLocaleTimeString("vi-VN");
+      document.getElementById("clock").innerText = "🕒 " + time;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Chức năng ghi chú
+    function loadNotes() {
+      const notes = JSON.parse(localStorage.getItem("notes")) || [];
+      const list = document.getElementById("notesList");
+      list.innerHTML = "";
+      notes.forEach((note, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `${note} <button onclick="deleteNote(${index})">Xóa</button>`;
+        list.appendChild(li);
+      });
+    }
+
+    function addNote() {
+      const input = document.getElementById("noteInput");
+      const value = input.value.trim();
+      if (value) {
+        const notes = JSON.parse(localStorage.getItem("notes")) || [];
+        notes.push(value);
+        localStorage.setItem("notes", JSON.stringify(notes));
+        input.value = "";
+        loadNotes();
+      }
+    }
+
+    function deleteNote(index) {
+      const notes = JSON.parse(localStorage.getItem("notes")) || [];
+      notes.splice(index, 1);
+      localStorage.setItem("notes", JSON.stringify(notes));
+      loadNotes();
+    }
+
+    loadNotes();
+
+    // Đăng xuất
+    function logout() {
+      localStorage.removeItem("loggedIn");
+      localStorage.removeItem("username");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>
